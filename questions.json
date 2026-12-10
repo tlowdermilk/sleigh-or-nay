@@ -1,0 +1,8 @@
+[
+  { "prompt": "Is Die Hard a Christmas movie?", "options": ["Yes", "No"] },
+  { "prompt": "Real tree or artificial tree?", "options": ["Real", "Artificial"] },
+  { "prompt": "Open presents on Christmas Eve or Christmas morning?", "options": ["Eve", "Morning"] },
+  { "prompt": "Eggnog: delicious or disgusting?", "options": ["Delicious", "Disgusting"] },
+  { "prompt": "White lights or colored lights?", "options": ["White", "Colored"] },
+  { "prompt": "Is it OK to play holiday music before Thanksgiving?", "options": ["Sleigh!", "Nay!"] }
+]

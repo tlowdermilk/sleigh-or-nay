@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sleigh or Nay</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛷</text></svg>"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="host">
+    <div class="lights" aria-hidden="true"></div>
+    <div class="lights lights-bottom" aria-hidden="true"></div>
+    <div id="banner" class="banner" role="status" hidden>Reconnecting…</div>
+
+    <section id="view-key" class="card" hidden>
+      <h1 class="title">Sleigh <span>or</span> Nay</h1>
+      <form id="key-form" autocomplete="off">
+        <label for="key-input">Host key</label>
+        <input id="key-input" type="password" required />
+        <button class="btn btn-primary" type="submit">Open host screen</button>
+        <p id="key-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <main id="stage" class="stage" hidden>
+      <section id="view-lobby" hidden>
+        <h1 class="title title-xl">Sleigh <span>or</span> Nay</h1>
+        <p class="join-label">Join at</p>
+        <p id="join-url" class="join-url"></p>
+        <p id="joined-count" class="joined-count"></p>
+        <ul id="lobby-names" class="chips"></ul>
+      </section>
+
+      <section id="view-question" hidden>
+        <p id="q-number" class="q-number"></p>
+        <h1 id="q-prompt" class="prompt"></h1>
+        <div class="options">
+          <div class="option-card" data-option="0">
+            <div class="fill"></div>
+            <div class="option-body">
+              <div class="option-label"></div>
+              <div class="option-stats"><span class="pct"></span><span class="count"></span></div>
+              <ul class="chips option-names"></ul>
+            </div>
+          </div>
+          <div class="option-card" data-option="1">
+            <div class="fill"></div>
+            <div class="option-body">
+              <div class="option-label"></div>
+              <div class="option-stats"><span class="pct"></span><span class="count"></span></div>
+              <ul class="chips option-names"></ul>
+            </div>
+          </div>
+        </div>
+        <div id="status" class="status">
+          <p id="voted-count" class="voted-count"></p>
+          <ul id="voted-names" class="chips"></ul>
+        </div>
+        <p id="drumroll" class="drumroll" hidden>🥁 Drumroll, please…</p>
+        <p id="headline" class="headline" hidden></p>
+      </section>
+
+      <section id="view-finished" hidden>
+        <h1 class="title title-xl">Happy Holidays!</h1>
+        <p class="big">Thanks for playing Sleigh or Nay 🎄🎁⛄</p>
+      </section>
+    </main>
+
+    <nav id="controls" class="controls" aria-label="Host controls" hidden>
+      <button id="btn-prev" class="btn btn-small" type="button" title="Previous (Left arrow)">◀ Prev</button>
+      <button id="btn-reveal" class="btn btn-small btn-primary" type="button" title="Show results (R)">
+        Show results
+      </button>
+      <button id="btn-next" class="btn btn-small" type="button" title="Next (Right arrow)">Next ▶</button>
+      <button id="btn-sound" class="btn btn-small btn-icon" type="button"></button>
+      <button id="btn-full" class="btn btn-small btn-icon" type="button" title="Full screen (F)" aria-label="Toggle full screen">
+        ⛶
+      </button>
+    </nav>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/vendor/confetti.js"></script>
+    <script src="/flair.js"></script>
+    <script src="/host.js"></script>
+  </body>
+</html>

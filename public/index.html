@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sleigh or Nay</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛷</text></svg>"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="participant">
+    <div class="lights" aria-hidden="true"></div>
+    <div id="banner" class="banner" role="status" hidden>Reconnecting…</div>
+
+    <main class="card">
+      <h1 class="title">Sleigh <span>or</span> Nay</h1>
+
+      <section id="view-connecting" hidden>
+        <p class="big">Joining as <strong class="player-name"></strong>…</p>
+      </section>
+
+      <section id="view-join" hidden>
+        <form id="join-form" autocomplete="off">
+          <label for="name-input">What should we call you?</label>
+          <input id="name-input" maxlength="24" placeholder="e.g. Buddy the Elf" required />
+          <button id="join-btn" class="btn btn-primary" type="submit">Join the fun 🎄</button>
+          <p id="join-error" class="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="view-lobby" hidden>
+        <p class="big">You're in, <strong class="player-name"></strong>! 🎉</p>
+        <p class="muted">Hang tight. The host will start the first question soon.</p>
+      </section>
+
+      <section id="view-question" hidden>
+        <p id="q-number" class="q-number"></p>
+        <h2 id="q-prompt" class="prompt"></h2>
+        <div class="vote-options">
+          <button class="vote-btn" type="button" data-option="0" aria-pressed="false"></button>
+          <button class="vote-btn" type="button" data-option="1" aria-pressed="false"></button>
+        </div>
+        <p class="muted">Pick one. You can change your mind until the results are shown.</p>
+        <p id="vote-error" class="error" role="alert"></p>
+      </section>
+
+      <section id="view-locked" hidden>
+        <p class="big">🔒 Votes are locked!</p>
+        <p class="big">👀 Look at the host's screen!</p>
+        <p id="locked-vote" class="muted"></p>
+      </section>
+
+      <section id="view-finished" hidden>
+        <p class="big">🎄 Happy Holidays! 🎁</p>
+        <p class="muted">Thanks for playing Sleigh or Nay.</p>
+      </section>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/flair.js"></script>
+    <script src="/participant.js"></script>
+  </body>
+</html>
