@@ -122,6 +122,20 @@
     $('banner').hidden = false;
   });
 
+  // The host reset the game: forget the saved nickname and go back to the join screen.
+  socket.on('game:reset', () => {
+    delete player.name;
+    savePlayer();
+    joined = false;
+    joining = false;
+    pendingName = '';
+    state = null;
+    $('name-input').value = '';
+    $('join-error').textContent = '';
+    $('vote-error').textContent = '';
+    render();
+  });
+
   socket.on('state', (next) => {
     state = next;
     render();

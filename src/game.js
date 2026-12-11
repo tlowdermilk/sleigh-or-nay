@@ -44,6 +44,11 @@ function isValidId(id) {
 class Game {
   constructor(questions) {
     this.questions = validateQuestions(questions);
+    this.reset();
+  }
+
+  // Back to an empty lobby: forgets every participant, vote, and reveal.
+  reset() {
     this.currentIndex = -1;
     this.rounds = this.questions.map(() => ({ votes: new Map(), revealed: false }));
     this.participants = new Map();

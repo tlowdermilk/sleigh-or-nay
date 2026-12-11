@@ -140,6 +140,12 @@ body {
   font-weight: 600;
 }
 
+.sound-hint {
+  top: auto;
+  bottom: 52px;
+  opacity: 0.9;
+}
+
 .title {
   margin: 0 0 0.5em;
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;

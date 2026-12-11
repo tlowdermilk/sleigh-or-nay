@@ -154,3 +154,17 @@ test('results report ties and empty rounds with no winner', () => {
     winner: null,
   });
 });
+
+test('reset returns to an empty lobby and frees nicknames', () => {
+  const game = newGame([ALICE, 'Alice'], [BOB, 'Bob']);
+  game.next();
+  game.vote(ALICE, 0, 1);
+  game.reveal();
+  game.reset();
+  assert.equal(game.phase, 'lobby');
+  assert.deepEqual(game.hostState().participants, []);
+  assert.equal(game.join(CAROL, 'alice').ok, true);
+  game.next();
+  assert.equal(game.hostState().revealed, false);
+  assert.equal(game.hostState().votedCount, 0);
+});

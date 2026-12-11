@@ -54,7 +54,18 @@
       $('banner').hidden = false;
     });
     socket.on('host:state', (next) => {
+      const previousParticipants = state && state.participants;
+      const newParticipantJoined =
+        previousParticipants && next.participants.some((name) => !previousParticipants.includes(name));
+      const newVoteCast =
+        state &&
+        state.phase === 'question' &&
+        next.phase === 'question' &&
+        state.index === next.index &&
+        next.votedNames.some((name) => !state.votedNames.includes(name));
       state = next;
+      if (soundOn && newVoteCast) Flair.sleighBells();
+      else if (soundOn && newParticipantJoined) Flair.joinChime();
       if (!drumrolling) render();
     });
   }
@@ -143,8 +154,10 @@
     $('btn-reveal').disabled = drumrolling || !s || Boolean(s.revealed);
     const sound = $('btn-sound');
     sound.textContent = soundOn ? '🔊' : '🔇';
-    sound.title = soundOn ? 'Sound on (click to mute)' : 'Sound off (click to unmute)';
+    sound.title = soundOn ? 'Sound effects on (click to mute)' : 'Sound effects off (click to unmute)';
+    sound.setAttribute('aria-label', soundOn ? 'Mute sound effects' : 'Unmute sound effects');
     sound.setAttribute('aria-pressed', String(soundOn));
+    $('sound-hint').hidden = !soundOn || Flair.isAudioReady();
   }
 
   function render() {
@@ -162,7 +175,10 @@
     else if (s.phase === 'question') renderQuestion(s, indexChanged);
     else show('finished');
 
-    if (justRevealed && s.results.total > 0) Flair.celebrate();
+    if (justRevealed && s.results.total > 0) {
+      Flair.celebrate();
+      if (soundOn) Flair.confettiPop();
+    }
     rendered = { index: s.index, revealed: Boolean(s.revealed) };
   }
 
@@ -172,6 +188,7 @@
 
   function goNext() {
     if (drumrolling || !state || state.phase === 'finished') return;
+    if (soundOn) Flair.unlockAudio();
     send('host:next');
   }
 
@@ -203,8 +220,20 @@
   $('btn-sound').addEventListener('click', () => {
     soundOn = !soundOn;
     localStorage.setItem(SOUND_STORAGE, soundOn ? 'on' : 'off');
+    Flair.setSoundEnabled(soundOn);
+    if (soundOn) Flair.unlockAudio();
     renderControls();
   });
+
+  // Browsers block audio until the page gets a click or keypress, so unlock on the first one.
+  const unlockOnInteraction = () => {
+    if (!soundOn) return;
+    const ctx = Flair.unlockAudio();
+    if (ctx && ctx.state !== 'running') ctx.resume().then(renderControls, () => {});
+    renderControls();
+  };
+  document.addEventListener('pointerdown', unlockOnInteraction, true);
+  document.addEventListener('keydown', unlockOnInteraction, true);
 
   document.addEventListener('keydown', (event) => {
     if (event.target instanceof HTMLInputElement || event.altKey || event.ctrlKey || event.metaKey) return;

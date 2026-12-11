@@ -77,7 +77,10 @@ To change questions, edit `questions.json` and re-run `.\deploy.ps1`.
 
 1. Open the host URL in a browser before the call. The key is moved out of the address bar right away, so
    it isn't visible while you share your screen. If you open `/host` without a key, the page asks for it.
-2. Share that browser window in Teams. To share the drumroll, turn on **Include sound** when you share.
+2. Share that browser window in Teams. Turn on **Include sound** to share the host-only sound effects
+   (join chimes, sleigh bells on each vote, drumroll, and confetti pop). Browsers block sound until you
+   click or press a key on the page, so click the host screen once after opening or refreshing it.
+   The app plays no music; play your own holiday music from your computer if you like.
 3. Post the participant URL in the meeting chat. Joined nicknames appear in the lobby.
 4. Use the controls in the bottom-right corner (they fade until you hover) or these keyboard shortcuts:
 
@@ -87,9 +90,25 @@ To change questions, edit `questions.json` and re-run `.\deploy.ps1`.
    | Previous question | **◀ Prev** | `←` or `Page Up` |
    | Reveal results | **Show results** | `R` |
    | Full screen | **⛶** | `F` |
-   | Mute or unmute the drumroll | **🔊** | |
+   | Mute or unmute all sound effects | **🔊** | |
 
 Going back to an earlier question keeps its votes. A revealed question stays revealed and locked.
+
+## Reset the game
+
+To start over (for example, after a test run), restart the game from this folder:
+
+```powershell
+.\restart.ps1
+```
+
+This restarts the App Service and waits until the restarted app answers healthy from the lobby several times
+in a row, so the game is ready when the script finishes (usually under a minute). If Azure rejects the restart
+request, the script retries. All votes, reveals, and players are cleared. Refresh the host page afterwards;
+players' browsers rejoin automatically with their saved nicknames. Add `-Confirm:$false` to skip the prompt.
+
+For a quicker reset without restarting anything, use `.\restart.ps1 -Soft`. It clears the game inside the
+running app in about a second and sends participant pages back to the join screen.
 
 ## Tear down
 
@@ -108,5 +127,6 @@ test/             Unit tests (node:test)
 questions.json    The questions
 public/           Participant page (index.html), host page (host.html), styles, and effects
 deploy.ps1        Create or update Azure resources and deploy
+restart.ps1       Restart the game on Azure (or reset it in place with -Soft)
 teardown.ps1      Delete the Azure resource group
 ```

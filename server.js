@@ -40,8 +40,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Changes on every process start so restart.ps1 can tell the restarted app from the old one.
+const bootId = crypto.randomUUID();
+
 app.get('/healthz', (req, res) => {
-  res.json({ status: 'ok', phase: game.phase, questions: game.total, deployId });
+  res.set('Cache-Control', 'no-store');
+  res.json({ status: 'ok', phase: game.phase, questions: game.total, deployId, bootId });
+});
+// Resets the game to an empty lobby without restarting the app. Used by restart.ps1.
+app.post('/admin/reset', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!isHostKey(req.get('x-host-key'))) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  resetGame();
+  res.json({ ok: true, phase: game.phase });
 });
 app.get('/host', (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -81,6 +92,18 @@ function emitAllParticipantStates() {
 
 function emitEverything() {
   emitAllParticipantStates();
+  emitHostState();
+}
+
+function resetGame() {
+  for (const socket of io.of('/').sockets.values()) {
+    const id = socket.data.participantId;
+    if (!id) continue;
+    socket.leave(`p:${id}`);
+    delete socket.data.participantId;
+    socket.emit('game:reset');
+  }
+  game.reset();
   emitHostState();
 }
 

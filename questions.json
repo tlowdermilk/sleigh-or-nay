@@ -1,8 +1,19 @@
 [
-  { "prompt": "Is Die Hard a Christmas movie?", "options": ["Yes", "No"] },
+  { "prompt": "Is Die Hard a Christmas movie?", "options": ["Yippee Ki Yay!", "No"] },
   { "prompt": "Real tree or artificial tree?", "options": ["Real", "Artificial"] },
-  { "prompt": "Open presents on Christmas Eve or Christmas morning?", "options": ["Eve", "Morning"] },
-  { "prompt": "Eggnog: delicious or disgusting?", "options": ["Delicious", "Disgusting"] },
+  { "prompt": "Roasted Turkey or Spiral Ham", "options": ["Roasted Turkey", "Spiral Ham"] },
+  { "prompt": "Hot Cocoa or Eggnog?", "options": ["Hot Cocoa", "Eggnog"] },
+  { "prompt": "Home Alone or A Christmas Story?", "options": ["Home Alone", "A Christmas Story"] },
   { "prompt": "White lights or colored lights?", "options": ["White", "Colored"] },
-  { "prompt": "Is it OK to play holiday music before Thanksgiving?", "options": ["Sleigh!", "Nay!"] }
+  { "prompt": "Is it OK to play holiday music before Thanksgiving?", "options": ["Sleigh!", "Nay!"] },
+  { "prompt": "Ugly sweater or matching pajamas?", "options": ["Ugly Sweater", "Matching PJs"] },
+  { "prompt": "Sugar cookies or gingerbread?", "options": ["Sugar Cookies", "Gingerbread"] },
+  { "prompt": "Fruitcake: treat or doorstop?", "options": ["Treat", "Doorstop"] },
+  { "prompt": "Elf on the Shelf: magical or creepy?", "options": ["Magical", "Creepy"] },
+  { "prompt": "All I Want for Christmas Is You or White Christmas?", "options": ["Mariah", "Bing"] },
+  { "prompt": "Snow day or sunny getaway?", "options": ["Snow Day", "Sunny Getaway"] },
+  { "prompt": "New Year's Eve: ring it in at midnight or asleep by 10?", "options": ["Midnight", "Asleep by 10"] },
+  { "prompt": "Tabs or Spaces?", "options": ["Tabs", "Spaces"] },
+  { "prompt": "Star Wars or Star Trek?", "options": ["Star Wars", "Star Trek"] },
+  { "prompt": "Marvel or DC?", "options": ["Marvel", "DC"] }
 ]

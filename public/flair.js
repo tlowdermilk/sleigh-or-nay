@@ -91,14 +91,26 @@ window.Flair = (() => {
   }
 
   let audioCtx = null;
+  let audioMaster = null;
+  let soundEnabled = true;
 
   // Must be called from a user gesture (click/keypress) so the browser allows audio.
   function unlockAudio() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
     if (!audioCtx) audioCtx = new AudioContextClass();
+    if (!audioMaster) {
+      audioMaster = audioCtx.createGain();
+      audioMaster.gain.value = soundEnabled ? 1 : 0;
+      audioMaster.connect(audioCtx.destination);
+    }
     if (audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
+  }
+
+  function setSoundEnabled(enabled) {
+    soundEnabled = enabled;
+    if (audioMaster) audioMaster.gain.setTargetAtTime(enabled ? 1 : 0, audioCtx.currentTime, 0.01);
   }
 
   function noiseBuffer(ctx, seconds) {
@@ -106,6 +118,96 @@ window.Flair = (() => {
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
     return buffer;
+  }
+
+  function confettiPop() {
+    const ctx = audioCtx;
+    if (!ctx) return;
+
+    const start = ctx.currentTime + 0.01;
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer(ctx, 0.08);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1800;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.65, start);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
+    noise.connect(filter).connect(noiseGain).connect(audioMaster);
+    noise.start(start);
+
+    const tone = ctx.createOscillator();
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(150, start);
+    tone.frequency.exponentialRampToValueAtTime(55, start + 0.12);
+    const toneGain = ctx.createGain();
+    toneGain.gain.setValueAtTime(0.45, start);
+    toneGain.gain.exponentialRampToValueAtTime(0.001, start + 0.13);
+    tone.connect(toneGain).connect(audioMaster);
+    tone.start(start);
+    tone.stop(start + 0.14);
+  }
+
+  function joinChime() {
+    const ctx = audioCtx;
+    if (!ctx) return;
+
+    const start = ctx.currentTime + 0.01;
+    for (const [i, frequency] of [880, 1174.66, 1568].entries()) {
+      const time = start + i * 0.09;
+      const tone = ctx.createOscillator();
+      tone.type = 'sine';
+      tone.frequency.value = frequency;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.16, time + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.3);
+      tone.connect(gain).connect(audioMaster);
+      tone.start(time);
+      tone.stop(time + 0.31);
+    }
+  }
+
+  function isAudioReady() {
+    return Boolean(audioCtx) && audioCtx.state === 'running';
+  }
+
+  // A quick sleigh-bell shake: a few jingles of bright noise plus inharmonic bell partials.
+  function sleighBells() {
+    const ctx = audioCtx;
+    if (!ctx) return;
+
+    const noise = noiseBuffer(ctx, 0.2);
+    const start = ctx.currentTime + 0.01;
+    [0, 0.07, 0.13, 0.2].forEach((offset, shake) => {
+      const time = start + offset;
+      const level = shake === 0 ? 0.5 : 0.35;
+
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = 7500;
+      band.Q.value = 1.2;
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(level, time);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+      src.connect(band).connect(noiseGain).connect(audioMaster);
+      src.start(time, 0, 0.13);
+
+      for (const base of [2650, 3720, 5210]) {
+        const bell = ctx.createOscillator();
+        bell.type = 'sine';
+        bell.frequency.value = base * (0.97 + Math.random() * 0.06);
+        const bellGain = ctx.createGain();
+        bellGain.gain.setValueAtTime(0.0001, time);
+        bellGain.gain.exponentialRampToValueAtTime(level * 0.18, time + 0.004);
+        bellGain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+        bell.connect(bellGain).connect(audioMaster);
+        bell.start(time);
+        bell.stop(time + 0.23);
+      }
+    });
   }
 
   // Snare roll that speeds up and swells, ending in a cymbal crash + kick. Resolves when the roll ends.
@@ -117,7 +219,7 @@ window.Flair = (() => {
     const noise = noiseBuffer(ctx, 2);
     const master = ctx.createGain();
     master.gain.value = 0.8;
-    master.connect(ctx.destination);
+    master.connect(audioMaster);
 
     const start = ctx.currentTime + 0.05;
     const duration = durationMs / 1000;
@@ -181,5 +283,5 @@ window.Flair = (() => {
   lights();
   snow();
 
-  return { celebrate, unlockAudio, drumroll };
+  return { celebrate, confettiPop, joinChime, sleighBells, isAudioReady, setSoundEnabled, unlockAudio, drumroll };
 })();
