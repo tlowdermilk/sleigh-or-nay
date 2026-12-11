@@ -1,7 +1,7 @@
 [
   { "prompt": "Is Die Hard a Christmas movie?", "options": ["Yippee Ki Yay!", "No"] },
   { "prompt": "Real tree or artificial tree?", "options": ["Real", "Artificial"] },
-  { "prompt": "Roasted Turkey or Spiral Ham", "options": ["Roasted Turkey", "Spiral Ham"] },
+  { "prompt": "Prime Rib or Spiral Ham", "options": ["Prime Rib", "Spiral Ham"] },
   { "prompt": "Hot Cocoa or Eggnog?", "options": ["Hot Cocoa", "Eggnog"] },
   { "prompt": "Home Alone or A Christmas Story?", "options": ["Home Alone", "A Christmas Story"] },
   { "prompt": "White lights or colored lights?", "options": ["White", "Colored"] },
