@@ -15,5 +15,10 @@
   { "prompt": "New Year's Eve: ring it in at midnight or asleep by 10?", "options": ["Midnight", "Asleep by 10"] },
   { "prompt": "Tabs or Spaces?", "options": ["Tabs", "Spaces"] },
   { "prompt": "Star Wars or Star Trek?", "options": ["Star Wars", "Star Trek"] },
-  { "prompt": "Marvel or DC?", "options": ["Marvel", "DC"] }
+  { "prompt": "Marvel or DC?", "options": ["Marvel", "DC"] },
+  { "open": "Best Christmas gift you've ever **given**?" },
+  { "open": "Best Christmas gift you've ever **received**?" },
+  { "open": "What's your funniest holiday cooking or decorating mishap?" },
+  { "open": "What's one thing you're looking forward to doing during the break?" },
+  { "open": "Most memorable New Year's Eve?" }
 ]

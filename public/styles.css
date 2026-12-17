@@ -276,6 +276,14 @@ input:focus {
   line-height: 1.2;
 }
 
+.prompt.has-emphasis {
+  font-weight: 400;
+}
+
+.prompt strong {
+  font-weight: 700;
+}
+
 .chips {
   list-style: none;
   margin: 0;

@@ -61,6 +61,8 @@
         state &&
         state.phase === 'question' &&
         next.phase === 'question' &&
+        state.type !== 'open' &&
+        next.type !== 'open' &&
         state.index === next.index &&
         next.votedNames.some((name) => !state.votedNames.includes(name));
       state = next;
@@ -116,7 +118,17 @@
   function renderQuestion(s, indexChanged) {
     const r = s.results;
     $('q-number').textContent = `Question ${s.index + 1} of ${s.total}`;
-    $('q-prompt').textContent = s.prompt;
+    QuestionText.render($('q-prompt'), s.prompt);
+    const isOpen = s.type === 'open';
+    $('open-hint').hidden = !isOpen;
+    $('vote-options').hidden = isOpen;
+    if (isOpen) {
+      $('status').hidden = true;
+      $('drumroll').hidden = true;
+      $('headline').hidden = true;
+      show('question');
+      return;
+    }
 
     cards.forEach((card, i) => {
       card.querySelector('.option-label').textContent = s.options[i];
@@ -150,7 +162,7 @@
     next.disabled = drumrolling || !s || s.phase === 'finished';
     next.textContent = !s || s.phase === 'lobby' ? 'Start ▶' : s.index >= s.total - 1 ? 'Finish ▶' : 'Next ▶';
     next.classList.toggle('btn-primary', Boolean(s) && s.phase === 'lobby');
-    $('btn-reveal').hidden = !s || s.phase !== 'question';
+    $('btn-reveal').hidden = !s || s.phase !== 'question' || s.type === 'open';
     $('btn-reveal').disabled = drumrolling || !s || Boolean(s.revealed);
     const sound = $('btn-sound');
     sound.textContent = soundOn ? '🔊' : '🔇';
@@ -198,7 +210,7 @@
   }
 
   async function reveal() {
-    if (drumrolling || !state || state.phase !== 'question' || state.revealed) return;
+    if (drumrolling || !state || state.phase !== 'question' || state.type === 'open' || state.revealed) return;
     if (soundOn) Flair.unlockAudio();
     drumrolling = true;
     render();

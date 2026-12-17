@@ -13,6 +13,15 @@ function validateQuestions(questions) {
   }
   return questions.map((q, i) => {
     const where = `Question ${i + 1}`;
+    if (q && Object.hasOwn(q, 'open')) {
+      if (typeof q.open !== 'string' || !q.open.trim()) {
+        throw new Error(`${where}: "open" must be a non-empty string`);
+      }
+      if (Object.hasOwn(q, 'prompt') || Object.hasOwn(q, 'options')) {
+        throw new Error(`${where}: "open" cannot be combined with "prompt" or "options"`);
+      }
+      return { type: 'open', prompt: q.open.trim() };
+    }
     if (!q || typeof q.prompt !== 'string' || !q.prompt.trim()) {
       throw new Error(`${where}: "prompt" must be a non-empty string`);
     }
@@ -95,6 +104,9 @@ class Game {
     if (this.phase !== 'question' || questionIndex !== this.currentIndex) {
       return fail('That question is not open.');
     }
+    if (this.questions[this.currentIndex].type === 'open') {
+      return fail('This is a conversation question. No voting on this one.');
+    }
     const round = this.rounds[this.currentIndex];
     if (round.revealed) return fail('Voting is closed for this question.');
     if (option !== 0 && option !== 1) return fail('Invalid option.');
@@ -116,6 +128,7 @@ class Game {
 
   reveal() {
     if (this.phase !== 'question') return false;
+    if (this.questions[this.currentIndex].type === 'open') return false;
     const round = this.rounds[this.currentIndex];
     if (round.revealed) return false;
     round.revealed = true;
@@ -127,6 +140,7 @@ class Game {
     const state = { phase: this.phase, index: this.currentIndex, total: this.total };
     if (state.phase !== 'question') return state;
     const q = this.questions[this.currentIndex];
+    if (q.type === 'open') return { ...state, type: 'open', prompt: q.prompt };
     const round = this.rounds[this.currentIndex];
     return {
       ...state,
@@ -145,6 +159,7 @@ class Game {
     if (state.phase !== 'question') return state;
 
     const q = this.questions[this.currentIndex];
+    if (q.type === 'open') return { ...state, type: 'open', prompt: q.prompt };
     const round = this.rounds[this.currentIndex];
     const votedIds = [...round.votes.keys()];
     const eligible = new Set(votedIds);

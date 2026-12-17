@@ -56,7 +56,13 @@
     }
 
     $('q-number').textContent = `Question ${state.index + 1} of ${state.total}`;
-    $('q-prompt').textContent = state.prompt;
+    QuestionText.render($('q-prompt'), state.prompt);
+    const isOpen = state.type === 'open';
+    $('open-hint').hidden = !isOpen;
+    $('vote-options').hidden = isOpen;
+    $('vote-hint').hidden = isOpen;
+    $('vote-error').hidden = isOpen;
+    if (isOpen) return show('question');
     voteButtons.forEach((btn, i) => {
       btn.textContent = state.options[i];
       btn.classList.toggle('selected', state.myVote === i);
@@ -103,7 +109,7 @@
 
   voteButtons.forEach((btn, option) => {
     btn.addEventListener('click', () => {
-      if (!state || state.phase !== 'question' || state.locked) return;
+      if (!state || state.phase !== 'question' || state.type === 'open' || state.locked) return;
       state.myVote = option;
       $('vote-error').textContent = '';
       render();

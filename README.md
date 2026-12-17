@@ -1,4 +1,9 @@
-# 🛷 Sleigh or Nay
+---
+title: Sleigh or Nay
+description: A holiday voting and conversation game for Teams calls.
+---
+
+## 🛷 Sleigh or Nay
 
 A holiday "this or that" voting game for Teams calls. Participants open a link and enter a nickname.
 They vote on whichever question the host has opened. The host screen-shares a separate host page that
@@ -8,19 +13,28 @@ shows who has voted. Clicking **Show results** plays a drumroll, then reveals th
 - Votes can be changed until the host reveals results, then they lock.
 - Results (counts, percentages, and who voted for what) appear **only on the host screen**.
 - Refreshing a participant page keeps the nickname and vote.
+- Open-ended questions display on both screens for conversation on the call, without voting or results.
 
 ## Edit the questions
 
-Edit [questions.json](./questions.json). Each question needs a `prompt` and exactly two `options`:
+Edit [questions.json](./questions.json). Voting questions need a `prompt` and exactly two `options`.
+For a conversation question, use an `open` string instead (without `prompt` or `options`):
 
 ```json
 [
   { "prompt": "Is Die Hard a Christmas movie?", "options": ["Yes", "No"] },
-  { "prompt": "Real tree or artificial tree?", "options": ["Real", "Artificial"] }
+  { "prompt": "Real tree or artificial tree?", "options": ["Real", "Artificial"] },
+  { "open": "Best Christmas gift you've ever **given**?" }
 ]
 ```
 
 The app validates this file at startup, and `deploy.ps1` validates it before deploying.
+Questions appear in file order. Put `open` entries at the end for a conversation finale.
+Use **Next** and **Prev** as usual; **Show results** and its `R` shortcut are inactive for open-ended questions.
+
+Wrap words in `**double asterisks**` to make them bold in `prompt` or `open` question text on both screens.
+Unmatched markers stay as text. HTML and other Markdown formatting are not supported;
+option labels remain plain text.
 
 ## Run locally
 

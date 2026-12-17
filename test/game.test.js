@@ -37,6 +37,60 @@ test('names are trimmed, whitespace-collapsed, and length-limited', () => {
   assert.equal(normalizeName(42), '');
 });
 
+test('open questions are normalized and malformed or ambiguous entries are rejected', () => {
+  assert.deepEqual(validateQuestions([...QUESTIONS, { open: '  Tell us a story!  ' }]), [
+    ...QUESTIONS,
+    { type: 'open', prompt: 'Tell us a story!' },
+  ]);
+  for (const open of ['', '  ', null, 42]) {
+    assert.throws(() => validateQuestions([{ open }]), /"open" must be a non-empty string/);
+  }
+  assert.throws(() => validateQuestions([{ open: 'Q', prompt: 'Q' }]), /cannot be combined/);
+  assert.throws(() => validateQuestions([{ open: 'Q', options: ['A', 'B'] }]), /cannot be combined/);
+});
+
+test('open rounds display without voting or results and preserve adjacent voting rounds', () => {
+  const game = new Game([QUESTIONS[0], { open: 'Tell us a story!' }, QUESTIONS[1]]);
+  game.join(ALICE, 'Alice');
+  game.attach(ALICE);
+  game.next();
+  game.vote(ALICE, 0, 1);
+  game.reveal();
+  game.next();
+
+  const expected = { phase: 'question', index: 1, total: 3, type: 'open', prompt: 'Tell us a story!' };
+  assert.deepEqual(game.participantState(ALICE), expected);
+  assert.deepEqual(game.hostState(), { ...expected, participants: ['Alice'] });
+  assert.deepEqual(game.vote(ALICE, 1, 0), {
+    ok: false,
+    error: 'This is a conversation question. No voting on this one.',
+  });
+  assert.equal(game.reveal(), false);
+  assert.equal(game.rounds[1].votes.size, 0);
+  assert.equal(game.rounds[1].revealed, false);
+
+  game.prev();
+  assert.equal(game.participantState(ALICE).myVote, 1);
+  assert.equal(game.hostState().revealed, true);
+  game.next();
+  game.next();
+  assert.equal(game.vote(ALICE, 2, 0).ok, true);
+  assert.equal(game.reveal(), true);
+  assert.equal(game.hostState().results.total, 1);
+});
+
+test('a conversation-only game can finish, revisit its last question, and reset', () => {
+  const game = new Game([{ open: 'Tell us a story!' }]);
+  game.next();
+  assert.equal(game.hostState().type, 'open');
+  game.next();
+  assert.equal(game.phase, 'finished');
+  game.prev();
+  assert.equal(game.hostState().type, 'open');
+  game.reset();
+  assert.equal(game.phase, 'lobby');
+});
+
 test('duplicate nicknames are rejected case-insensitively, but the same id can rejoin', () => {
   const game = newGame([ALICE, 'Alice']);
   assert.equal(game.join(BOB, 'ALICE').ok, false);

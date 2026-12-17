@@ -38,11 +38,12 @@
       <section id="view-question" hidden>
         <p id="q-number" class="q-number"></p>
         <h2 id="q-prompt" class="prompt"></h2>
-        <div class="vote-options">
+        <p id="open-hint" class="big" hidden>Let's chat! Share your answer on the call. No voting on this one.</p>
+        <div id="vote-options" class="vote-options">
           <button class="vote-btn" type="button" data-option="0" aria-pressed="false"></button>
           <button class="vote-btn" type="button" data-option="1" aria-pressed="false"></button>
         </div>
-        <p class="muted">Pick one. You can change your mind until the results are shown.</p>
+        <p id="vote-hint" class="muted">Pick one. You can change your mind until the results are shown.</p>
         <p id="vote-error" class="error" role="alert"></p>
       </section>
 
@@ -60,6 +61,7 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script src="/flair.js"></script>
+    <script src="/question-text.js"></script>
     <script src="/participant.js"></script>
   </body>
 </html>
