@@ -42,6 +42,7 @@ app.use((req, res, next) => {
 
 // Changes on every process start so restart.ps1 can tell the restarted app from the old one.
 const bootId = crypto.randomUUID();
+let sessionId = bootId;
 
 app.get('/healthz', (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -96,14 +97,15 @@ function emitEverything() {
 }
 
 function resetGame() {
-  for (const socket of io.of('/').sockets.values()) {
-    const id = socket.data.participantId;
-    if (!id) continue;
-    socket.leave(`p:${id}`);
-    delete socket.data.participantId;
-    socket.emit('game:reset');
-  }
+  sessionId = crypto.randomUUID();
   game.reset();
+  for (const socket of io.of('/').sockets.values()) {
+    if (socket.data.isHost) continue;
+    const id = socket.data.participantId;
+    if (id) socket.leave(`p:${id}`);
+    delete socket.data.participantId;
+    socket.emit('game:session', sessionId);
+  }
   emitHostState();
 }
 
@@ -128,6 +130,8 @@ io.on('connection', (socket) => {
     hostAction('host:reveal', () => game.reveal());
     return;
   }
+
+  socket.emit('game:session', sessionId);
 
   socket.on('join', (payload, ack) => {
     const { id, name } = payload || {};

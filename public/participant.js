@@ -34,6 +34,8 @@
   let joining = false;
   let pendingName = '';
   let state = null;
+  let sessionReady = false;
+  $('join-btn').disabled = true;
 
   function show(view) {
     for (const v of VIEWS) $(`view-${v}`).hidden = v !== view;
@@ -74,11 +76,13 @@
   const socket = io();
 
   function join(name) {
+    const sessionId = player.sessionId;
     joining = true;
     pendingName = name;
     $('join-btn').disabled = true;
     render();
     socket.emit('join', { id: player.id, name }, (res) => {
+      if (player.sessionId !== sessionId) return;
       joining = false;
       $('join-btn').disabled = false;
       if (res && res.ok) {
@@ -98,12 +102,12 @@
 
   $('join-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (!sessionReady) return;
     const name = $('name-input').value.trim();
     if (!name) {
       $('join-error').textContent = 'Please enter a name.';
       return;
     }
-    // If the socket isn't connected yet, Socket.IO buffers the join and sends it on connect.
     join(name);
   });
 
@@ -121,24 +125,30 @@
 
   socket.on('connect', () => {
     $('banner').hidden = true;
-    if (player.name) join(player.name);
   });
 
   socket.on('disconnect', () => {
     $('banner').hidden = false;
+    sessionReady = false;
+    $('join-btn').disabled = true;
   });
 
-  // The host reset the game: forget the saved nickname and go back to the join screen.
-  socket.on('game:reset', () => {
-    delete player.name;
-    savePlayer();
-    joined = false;
-    joining = false;
-    pendingName = '';
-    state = null;
-    $('name-input').value = '';
-    $('join-error').textContent = '';
-    $('vote-error').textContent = '';
+  socket.on('game:session', (sessionId) => {
+    if (player.sessionId !== sessionId) {
+      delete player.name;
+      player.sessionId = sessionId;
+      savePlayer();
+      joined = false;
+      joining = false;
+      pendingName = '';
+      state = null;
+      $('name-input').value = '';
+      $('join-error').textContent = '';
+      $('vote-error').textContent = '';
+    }
+    sessionReady = true;
+    $('join-btn').disabled = false;
+    if (player.name) return join(player.name);
     render();
   });
 

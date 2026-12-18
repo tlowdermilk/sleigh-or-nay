@@ -6,7 +6,7 @@
   By default this restarts the App Service, retrying the restart call if Azure returns a transient error.
   It then waits until the new app process (not the old one) answers /healthz from the lobby several
   times in a row, so the game is ready when the script finishes. Restarting clears all votes, reveals,
-  and players; browsers rejoin automatically with their saved nicknames.
+  and players; participants must enter a nickname again to join the new game.
 
   Use -Soft to reset the game inside the running app instead, without a restart. That takes about a
   second and also sends participants back to the join screen.
@@ -114,7 +114,7 @@ while ((Get-Date) -lt $deadline) {
   if ($health -and $health.phase -eq 'lobby' -and $isNewProcess) { $healthyInARow += 1 } else { $healthyInARow = 0 }
   if ($healthyInARow -ge 3) {
     Write-Host "Restarted. $AppName is healthy and in the lobby." -ForegroundColor Green
-    Write-Host 'Refresh the host page. Participants rejoin automatically with their saved nicknames.'
+    Write-Host 'Refresh the host page. Participants must enter a nickname again to join the new game.'
     return
   }
 }

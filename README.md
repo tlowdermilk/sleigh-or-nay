@@ -12,7 +12,7 @@ shows who has voted. Clicking **Show results** plays a drumroll, then reveals th
 - Participants only ever see the current question, so they can't skip ahead.
 - Votes can be changed until the host reveals results, then they lock.
 - Results (counts, percentages, and who voted for what) appear **only on the host screen**.
-- Refreshing a participant page keeps the nickname and vote.
+- Refreshing a participant page keeps the nickname and vote within the same game.
 - Open-ended questions display on both screens for conversation on the call, without voting or results.
 
 ## Edit the questions
@@ -119,10 +119,12 @@ To start over (for example, after a test run), restart the game from this folder
 This restarts the App Service and waits until the restarted app answers healthy from the lobby several times
 in a row, so the game is ready when the script finishes (usually under a minute). If Azure rejects the restart
 request, the script retries. All votes, reveals, and players are cleared. Refresh the host page afterwards;
-players' browsers rejoin automatically with their saved nicknames. Add `-Confirm:$false` to skip the prompt.
+participants must enter a nickname again to join the new game, even if their page was closed during
+the restart. Add `-Confirm:$false` to skip the prompt.
 
 For a quicker reset without restarting anything, use `.\restart.ps1 -Soft`. It clears the game inside the
-running app in about a second and sends participant pages back to the join screen.
+running app in about a second and sends participant pages back to the join screen. Pages that were
+disconnected during the reset also require a nickname when they reconnect.
 
 ## Tear down
 
